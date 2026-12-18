@@ -98,3 +98,24 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Alasan: Rumus ini memenuhi syarat tes: hari ke-0 hasilnya 0, nggak pernah lebih murah dari flat, dan nggak turun kalau harinya nambah.
 - Dampak ke kode: DendaProgresif.java pada method hitung.
 - Tes yang membuktikan: mahasiswa/LayananDendaBuatanSendiriTest (progresifSamaDenganFlatSampaiTujuhHari dan progresifHariKeSepuluhSesuaiRumusAsumsi)
+
+## A-12: pemetaan hierarki aset ke satu tabel (minggu 11)
+- Pertanyaan: Bagaimana Ruang, Laptop, dan AlatLab disimpan dalam satu tabel `aset`?
+- Keputusan: Memakai skema bawaan apa adanya (single table). Kolom `jenis` menjadi pembeda, kolom khusus jenis lain diisi NULL. Skema tidak diubah.
+- Alasan: Hierarki hanya tiga jenis dengan atribut sedikit, jadi satu tabel sudah cukup dan query tidak butuh JOIN. Saat dibaca, `jenis` dikirim ke `AsetFactory.buat` agar objek yang kembali bertipe benar.
+- Dampak ke kode: JdbcAsetDAO (simpan dan petakan), AsetFactory.
+- Tes yang membuktikan: Minggu11DaoTest (simpanLaluCariRuang, simpanLaluCariLaptop).
+
+## A-13: perbarui aset yang tidak ada (minggu 11)
+- Pertanyaan: Apa yang terjadi jika `perbarui` dipanggil untuk kode yang tidak ada di database?
+- Keputusan: Melempar DataAksesException.
+- Alasan: Method bertipe `void`, jadi kalau diam saja, pemanggil mengira pembaruan berhasil padahal tidak ada baris yang berubah.
+- Dampak ke kode: JdbcAsetDAO.perbarui memeriksa jumlah baris dari executeUpdate.
+- Tes yang membuktikan: belum ada tes khusus (tes bawaan hanya mencakup aset yang ada).
+
+## A-14: memuat peminjaman (minggu 11)
+- Pertanyaan: Peminjam dan aset dimuat dengan JOIN atau query terpisah?
+- Keputusan: Peminjam lewat JOIN di query yang sama, aset lewat AsetDAO setelah koneksi pertama ditutup.
+- Alasan: Aset sudah punya logika pemetaan sendiri di AsetDAO, jadi tidak diulang. Koneksi ditutup dulu agar satu operasi tidak memegang dua koneksi.
+- Dampak ke kode: JdbcPeminjamanDAO.cariById.
+- Tes yang membuktikan: Minggu11DaoTest (peminjamanDisimpanDanDibacaKembali).
