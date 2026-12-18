@@ -133,3 +133,10 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Alasan: Controller tetap bersih tanpa blok `try-catch` dan respons error konsisten untuk semua endpoint.
 - Dampak ke kode: `GlobalExceptionHandler` dengan anotasi `@RestControllerAdvice`.
 - Tes yang membuktikan: `Minggu12AsetApiTest` (`asetTidakAdaMengembalikan404`, `menghapusAsetYangTidakAdaMengembalikan404`).
+
+## A-17: validasi atribut bergantung jenis di AsetRequest (minggu 13)
+- Pertanyaan: Anotasi validasi Jakarta mana yang dipasang pada field yang bergantung pada jenis aset (`kapasitas`, `spesifikasi`, `nomorInventaris`, `laboratorium`, `tingkatRisiko`)?
+- Keputusan: Hanya `jenis` (`@NotNull`), `kode` (`@NotBlank`), dan `nama` (`@NotBlank`) yang diberi anotasi wajib di `AsetRequest`.
+- Alasan: Jika atribut spesifik diberi `@NotNull`/`@NotBlank`, request untuk jenis aset lain (misalnya `LAPTOP` yang tidak punya `kapasitas`) akan ikut ditolak. Aturan per jenis tetap divalidasi di `AsetFactory.buat(...)`.
+- Dampak ke kode: `AsetRequest.java` dan `AsetController.buat(@Valid ...)`.
+- Tes yang membuktikan: `Minggu13LanjutanApiTest` (`kodeKosongDitolakDenganPesanPerField`, `jenisKosongDitolakDenganPesanPerField`, `aturanDomainYangDilanggarMenjadi400`).
