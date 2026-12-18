@@ -119,3 +119,17 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Alasan: Aset sudah punya logika pemetaan sendiri di AsetDAO, jadi tidak diulang. Koneksi ditutup dulu agar satu operasi tidak memegang dua koneksi.
 - Dampak ke kode: JdbcPeminjamanDAO.cariById.
 - Tes yang membuktikan: Minggu11DaoTest (peminjamanDisimpanDanDibacaKembali).
+
+## A-15: pemetaan atribut null dari AsetRequest (minggu 12)
+- Pertanyaan: Bagaimana menangani atribut `kapasitas` yang bernilai `null` pada jenis `RUANG` saat dikirim ke `AsetFactory`?
+- Keputusan: Diteruskan sebagai string kosong `""`.
+- Alasan: Agar validasi angka dan pesan error tetap terpusat di dalam `AsetFactory.buat(...)` tanpa duplikasi pengecekan di `AsetService`.
+- Dampak ke kode: `AsetService.buat` menggunakan operator ternary untuk mengubah `null` menjadi `""`.
+- Tes yang membuktikan: `Minggu12AsetApiTest` (pembuatan aset ruang valid).
+
+## A-16: pemetaan exception ke status HTTP (minggu 12)
+- Pertanyaan: Bagaimana exception dari lapisan service diubah menjadi kode status HTTP?
+- Keputusan: Ditangani terpusat di `GlobalExceptionHandler` (`AsetTidakDitemukanException` -> `404`, `AsetSudahAdaException` -> `409`, `IllegalArgumentException` -> `400`).
+- Alasan: Controller tetap bersih tanpa blok `try-catch` dan respons error konsisten untuk semua endpoint.
+- Dampak ke kode: `GlobalExceptionHandler` dengan anotasi `@RestControllerAdvice`.
+- Tes yang membuktikan: `Minggu12AsetApiTest` (`asetTidakAdaMengembalikan404`, `menghapusAsetYangTidakAdaMengembalikan404`).
